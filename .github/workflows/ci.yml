@@ -123,3 +123,13 @@ jobs:
             backend-image.tar
             frontend-image.tar
           retention-days: 7
+
+  prepare-release:
+    name: Prepare Release
+    needs: build
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Release approval
+        run: echo "Staging deployment approved!"
