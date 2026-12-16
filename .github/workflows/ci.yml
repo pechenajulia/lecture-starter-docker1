@@ -76,6 +76,7 @@ jobs:
     name: Build Docker Images
     needs: lint-and-test
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
 
     steps:
       - name: Checkout repository
