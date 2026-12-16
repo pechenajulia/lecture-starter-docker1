@@ -95,3 +95,17 @@ jobs:
             -t frontend:${{ github.sha }} \
             -f frontend/deployment/Dockerfile \
             ./frontend
+
+      - name: Save Docker Images
+        run: |
+          docker save backend:${{ github.sha }} -o backend-image.tar
+          docker save frontend:${{ github.sha }} -o frontend-image.tar
+
+      - name: Upload Docker Images as Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-images-${{ github.sha }}
+          path: |
+            backend-image.tar
+            frontend-image.tar
+          retention-days: 7
