@@ -8,6 +8,7 @@ on:
 
 env:
   COMPOSE_PROJECT_NAME: app_ci
+  CI_ENVIRONMENT: staging
 
 jobs:
   lint-and-test:
@@ -77,10 +78,23 @@ jobs:
     needs: lint-and-test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    env:
+      CI_TEST_SECRET: ${{ secrets.CI_TEST_SECRET }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check environment and secret
+        run: |
+          echo "Environment: $CI_ENVIRONMENT"
+
+          if [ -n "$CI_TEST_SECRET" ]; then
+            echo "GitHub Secret is configured"
+          else
+            echo "GitHub Secret is missing"
+            exit 1
+          fi
 
       - name: Build backend Docker image
         run: |
