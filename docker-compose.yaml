@@ -1,11 +1,62 @@
-version: "3.9"
 
 services:
+  database:
+    image: postgres:16-alpine
+    container_name: database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app_db
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d app_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   api:
-    # Add configuration here
+    build:
+      context: ./backend
+      dockerfile: deployment/Dockerfile
+    restart: unless-stopped
+    expose:
+      - "4001"
+    environment:
+      HTTP_PORT: 4001
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+      POSTGRES_DATABASE: app_db
+    depends_on:
+      database:
+        condition: service_healthy
 
   web:
-    # Add configuration here
+    build:
+      context: ./frontend
+      dockerfile: deployment/Dockerfile
+    container_name: web
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      - api
 
-  database:
-    # Add configuration here
+  proxy:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - web
+      - api
+
+volumes:
+  postgres_data:
