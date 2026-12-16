@@ -11,8 +11,12 @@ env:
 
 jobs:
   lint-and-test:
-    name: Lint, Build and Validate
+    name: Lint, Build and Validate (Node.js ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20, 22]
 
     steps:
       - name: Checkout repository
@@ -21,11 +25,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+          node-version: ${{ matrix.node-version }}
 
       - name: Install backend dependencies
         working-directory: backend
